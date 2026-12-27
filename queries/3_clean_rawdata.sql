@@ -109,4 +109,4 @@ WITH
 SELECT
 	*
 FROM
-	clean_siswa
+	clean_siswa	
