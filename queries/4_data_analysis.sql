@@ -54,11 +54,22 @@ select * from konseling_bk kb where kb.siswa_id in (select siswa_id from siswa s
 
 
 -- 3. ambil yang jika lebih dari =>2x
-select count(*) as 'rn' , siswa_id from konseling_bk kb where kb.siswa_id in (select siswa_id from siswa s where status <>'Putus Sekolah' 
-and status <> 'Pindah') 
-group by siswa_id
-having COUNT(*) >= 2
-order by rn desc
+
+-- edit pake cte biar bisa dapat
+with inifilter as (  
+  Select 
+    -- count(*) as 'total_bk' ,
+    siswa_id,
+    kategori,
+    catatan,
+    row_number() over (partition by siswa_id order by siswa_id ) as test,
+    count(*) over (partition by siswa_id) as inicount
+  from 
+    konseling_bk kb 
+  where 
+    kb.siswa_id in (select siswa_id from siswa s where status <>'Putus Sekolah' and status <> 'Pindah') 
+)
+select * from inifilter where inicount >2 order by inicount desc
 
 -- 4. mapping kategori
 select count(*) as 'rn', kategori from konseling_bk kb
